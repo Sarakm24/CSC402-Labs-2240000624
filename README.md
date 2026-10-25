@@ -1,2 +1,5 @@
-# CSC402-Labs-2240000624
-CSC 402 lab tasks
+# CSC 402 Lab Tasks
+
+- **Name:** Sara Khalid Almohammadi
+- **Student ID:** 2240000624
+- **Section:** 4
