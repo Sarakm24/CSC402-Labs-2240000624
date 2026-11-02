@@ -1,4 +1,3 @@
-
 package sa.edu.iau.cshj.studyplanner
 
 import android.os.Bundle
@@ -8,16 +7,17 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.unit.dp
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.dp
 import sa.edu.iau.cshj.studyplanner.ui.theme.StudyPlannerTheme
+import sa.edu.iau.cshj.studyplanner.navigation.StudyPlannerApp
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContent {
             StudyPlannerTheme {
-                PlannerHomeRoute()
+                StudyPlannerApp()
             }
         }
     }
@@ -27,6 +27,7 @@ class MainActivity : ComponentActivity() {
 fun PlannerHomeScreen(
     uiState: PlannerUiState,
     onMarkTaskDone: () -> Unit,
+    onTaskClick: (String) -> Unit,
     modifier: Modifier = Modifier
 ) {
     Column(
@@ -51,9 +52,11 @@ fun PlannerHomeScreen(
 
         LinearProgressIndicator(
             progress = {
-                if (uiState.totalTasks > 0)
+                if (uiState.totalTasks > 0) {
                     uiState.completedTasks.toFloat() / uiState.totalTasks
-                else 0f
+                } else {
+                    0f
+                }
             },
             modifier = Modifier.fillMaxWidth()
         )
@@ -64,13 +67,40 @@ fun PlannerHomeScreen(
         ) {
             Text("Mark a Task Done")
         }
+
+        Text(
+            text = "Study Task List",
+            style = MaterialTheme.typography.titleMedium
+        )
+
+        uiState.tasks.forEach { task ->
+            OutlinedButton(
+                onClick = { onTaskClick(task) },
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Text(task)
+            }
+        }
     }
 }
 
 @Composable
-fun PlannerHomeRoute() {
+fun PlannerHomeRoute(
+    onTaskClick: (String) -> Unit
+) {
     var uiState by remember {
-        mutableStateOf(PlannerUiState())
+        mutableStateOf(
+            PlannerUiState(
+                greeting = "Hello, Sara!",
+                totalTasks = 7,
+                completedTasks = 0,
+                tasks = listOf(
+                    "Lab 5 Report",
+                    "Study Kotlin",
+                    "Prepare for Exam"
+                )
+            )
+        )
     }
 
     PlannerHomeScreen(
@@ -81,7 +111,8 @@ fun PlannerHomeRoute() {
                     completedTasks = uiState.completedTasks + 1
                 )
             }
-        }
+        },
+        onTaskClick = onTaskClick
     )
 }
 
@@ -96,9 +127,15 @@ private fun PlannerPreviewEmpty() {
             uiState = PlannerUiState(
                 greeting = "Hello, Sara!",
                 totalTasks = 7,
-                completedTasks = 0
+                completedTasks = 0,
+                tasks = listOf(
+                    "Lab 5 Report",
+                    "Study Kotlin",
+                    "Prepare for Exam"
+                )
             ),
-            onMarkTaskDone = {}
+            onMarkTaskDone = {},
+            onTaskClick = {}
         )
     }
 }
@@ -114,9 +151,15 @@ private fun PlannerPreviewComplete() {
             uiState = PlannerUiState(
                 greeting = "Hello, Sara!",
                 totalTasks = 7,
-                completedTasks = 7
+                completedTasks = 7,
+                tasks = listOf(
+                    "Lab 5 Report",
+                    "Study Kotlin",
+                    "Prepare for Exam"
+                )
             ),
-            onMarkTaskDone = {}
+            onMarkTaskDone = {},
+            onTaskClick = {}
         )
     }
 }
