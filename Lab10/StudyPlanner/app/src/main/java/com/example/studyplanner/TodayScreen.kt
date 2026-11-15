@@ -39,6 +39,7 @@ fun TodayRoute(viewModel: TodayViewModel = viewModel()) {
         onTaskCheckedChange = { task, done ->
             viewModel.onTaskCheckedChange(task, done)
         },
+        onDeleteTask = { task -> viewModel.onDeleteTask(task) },
         onMessageShown = { viewModel.onMessageShown() }
     )
 }
@@ -46,16 +47,25 @@ fun TodayRoute(viewModel: TodayViewModel = viewModel()) {
 @Composable
 fun TaskRow(
     task: StudyTask,
-    onCheckedChange: (StudyTask, Boolean) -> Unit
+    onCheckedChange: (StudyTask, Boolean) -> Unit,
+    onDeleteTask: (StudyTask) -> Unit
 ) {
     Row(verticalAlignment = Alignment.CenterVertically) {
         Checkbox(
             checked = task.isDone,
             onCheckedChange = { done -> onCheckedChange(task, done) }
         )
-        Column {
+
+        Column(modifier = Modifier.weight(1f)) {
             Text(task.title)
-            Text(task.course, style = MaterialTheme.typography.bodySmall)
+            Text(
+                task.course,
+                style = MaterialTheme.typography.bodySmall
+            )
+        }
+
+        TextButton(onClick = { onDeleteTask(task) }) {
+            Text("Delete")
         }
     }
 }
@@ -65,6 +75,7 @@ fun TodayScreen(
     uiState: TodayUiState,
     onAddTask: (String) -> Unit,
     onTaskCheckedChange: (StudyTask, Boolean) -> Unit,
+    onDeleteTask: (StudyTask) -> Unit,
     onMessageShown: () -> Unit
 ) {
     val snackbarHostState = remember { SnackbarHostState() }
@@ -81,13 +92,16 @@ fun TodayScreen(
     Scaffold(
         snackbarHost = { SnackbarHost(snackbarHostState) }
     ) { innerPadding ->
-        Column(Modifier.padding(innerPadding).padding(16.dp)) {
+        Column(
+            Modifier.padding(innerPadding).padding(16.dp)
+        ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(
                     "Today",
                     Modifier.weight(1f),
                     style = MaterialTheme.typography.headlineMedium
                 )
+
                 TextButton(onClick = {
                     scope.launch {
                         snackbarHostState.showSnackbar(
@@ -103,10 +117,16 @@ fun TodayScreen(
 
             when {
                 uiState.isLoading -> CircularProgressIndicator()
+
                 uiState.tasks.isEmpty() ->
                     Text("No tasks yet. Add your first one above.")
+
                 else -> uiState.tasks.forEach { task ->
-                    TaskRow(task, onTaskCheckedChange)
+                    TaskRow(
+                        task = task,
+                        onCheckedChange = onTaskCheckedChange,
+                        onDeleteTask = onDeleteTask
+                    )
                 }
             }
         }
@@ -125,6 +145,7 @@ fun AddTaskRow(onAddTask: (String) -> Unit) {
             singleLine = true,
             modifier = Modifier.weight(1f)
         )
+
         Button(onClick = {
             onAddTask(newTitle)
             newTitle = ""

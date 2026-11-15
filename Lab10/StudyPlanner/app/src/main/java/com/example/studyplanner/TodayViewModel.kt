@@ -32,15 +32,19 @@ class TodayViewModel(application: Application) :
 
     fun onAddTask(title: String) {
         if (title.isBlank()) return
+
         viewModelScope.launch {
             repository.add(title.trim(), "Mobile Apps")
-            _uiState.update { it.copy(message = "Task added") }
+            _uiState.update {
+                it.copy(message = "Task added")
+            }
         }
     }
 
     fun onTaskCheckedChange(task: StudyTask, done: Boolean) {
         viewModelScope.launch {
             repository.setDone(task, done)
+
             if (done) {
                 _uiState.update {
                     it.copy(message = "Marked as done")
@@ -49,7 +53,18 @@ class TodayViewModel(application: Application) :
         }
     }
 
+    fun onDeleteTask(task: StudyTask) {
+        viewModelScope.launch {
+            repository.delete(task)
+            _uiState.update {
+                it.copy(message = "Task deleted")
+            }
+        }
+    }
+
     fun onMessageShown() {
-        _uiState.update { it.copy(message = null) }
+        _uiState.update {
+            it.copy(message = null)
+        }
     }
 }
